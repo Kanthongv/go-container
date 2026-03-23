@@ -1,0 +1,35 @@
+# This ingress adds the 2 services I want to expose.
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: flask-app-ingress
+  namespace: default
+
+  annotations:
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: '3'
+    nginx.ingress.kubernetes.io/limit-connections: '10'
+    nginx.ingress.kubernetes.io/limit-rps: '1'
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: flask-app.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: flask-app-service
+                port:
+                  number: 80
+    - host: flask-app.local
+      http:
+        paths:
+          - path: /hello
+            pathType: Prefix
+            backend:
+              service:
+                name: go-container
+                port:
+                  number: 9000

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-container
+  labels:
+    app: go-container
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: go-container
+  template:
+    metadata:
+      labels:
+        app: go-container
+    spec:
+      containers:
+        - name: go-container
+          image: kanthongv/go-container:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-container
+  labels:
+    app: go-container
+spec:
+  type: NodePort
+  selector:
+    app: go-container
+  ports:
+    - name: http
+      port: 9000
+      targetPort: 8080
